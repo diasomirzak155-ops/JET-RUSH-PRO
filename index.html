@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JET RUSH</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061b2b;color:#fff;font-family:Arial,sans-serif}canvas{width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:16px;display:none;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 5px #001}#hud .stats{position:absolute;right:16px;top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#hud #pause{margin-left:auto;position:absolute;left:16px;top:16px}
+.panel{background:#061b2bcc;border:1px solid #78dfff66;border-radius:14px;padding:10px 14px;backdrop-filter:blur(7px);font-weight:bold}
+#help{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#061b2bcc;border:1px solid #78dfff66;border-radius:12px;padding:9px 14px;font-size:13px;white-space:nowrap;pointer-events:none}
+#layer{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#041a2acc,#041a2a66,#041a2acc)}
+.card{width:min(560px,94vw);max-height:90vh;overflow:auto;padding:24px;border-radius:22px;border:1px solid #6ddcff88;background:linear-gradient(145deg,#12425aee,#071d2eee);box-shadow:0 20px 80px #0009}
+h1{font-size:36px;letter-spacing:3px;color:#8ceaff;margin:0 0 6px}h2{margin:0 0 12px;color:#9ceaff}p{color:#c3e5ef;line-height:1.45}
+button{border:1px solid #8deaff55;border-radius:12px;padding:12px 18px;background:linear-gradient(135deg,#00bfe3,#0875c4);color:white;font-weight:800;cursor:pointer;margin:5px}
+button.secondary{background:#ffffff14}button:disabled{opacity:.4;cursor:not-allowed}.mi{width:19px;height:19px;vertical-align:middle;margin-right:7px;filter:drop-shadow(0 0 4px #42dfff)}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.shoprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;margin:9px 0;border:1px solid #7bdfff44;border-radius:14px;background:#ffffff0b}
+.small{font-size:12px;color:#a7d1df}.gold{color:#ffd45e}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+#touchControls{position:fixed;inset:0;pointer-events:none;z-index:5}.steer,.drive{position:absolute;bottom:18px;display:flex;gap:10px;pointer-events:auto}.steer{left:16px}.drive{right:16px;align-items:flex-end;flex-wrap:wrap;justify-content:flex-end;max-width:52vw}.steer button,.drive button{width:66px;height:66px;border-radius:50%;padding:4px;margin:0;background:#063c59cc;border:2px solid #a4edff;color:#fff;font-size:15px;touch-action:none;backdrop-filter:blur(8px);box-shadow:0 5px 18px #0019}.drive .gas{background:#00a879dd}.drive .boost{background:#b75a0ddd}.drive .brake{background:#9b304add}.drive .jump{background:#246ccddd}.pressed{transform:scale(.94);filter:brightness(1.4)}.camBtn{position:fixed;left:16px;top:72px;z-index:8;pointer-events:auto;background:#063c59dd}.boostTrack{height:5px;background:#24485a;border-radius:8px;width:90px;margin-top:5px;overflow:hidden}.boostTrack i{display:block;height:100%;width:100%;background:#ffad36}.boostPanel{font-size:11px}#help{display:none}
+@media(max-width:650px){.card{padding:18px;max-height:86vh}.steer button,.drive button{width:55px;height:55px;font-size:12px}.drive{max-width:58vw;gap:7px}.steer{gap:7px}#hud{padding:8px}#hud .stats{right:8px;top:8px;gap:5px}.panel{padding:7px 9px;font-size:11px}.boostTrack{width:65px}h1{font-size:30px}}
+</style>
+<style>
+.model-preview{grid-column:1/-1;border:1px solid #78dfff44;border-radius:10px;padding:14px;text-align:center;color:#8ceaff;background:radial-gradient(ellipse at center,#12617a,#071d2e);font-weight:800;letter-spacing:1px}
+@media(max-width:520px){.shoprow{grid-template-columns:1fr}.shoprow button{width:100%}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="touchControls" class="hidden">
+ <div class="steer"><button id="left" aria-label="Влево">◀</button><button id="right" aria-label="Вправо">▶</button></div>
+ <div class="drive"><button id="boost" class="boost">ТУРБО</button><button id="brake" class="brake">ТОРМОЗ</button><button id="gas" class="gas">ГАЗ</button><button id="jump" class="jump">ТРЮК</button></div>
+</div>
+<button id="camBtn" class="camBtn hidden">КАМЕРА: СЗАДИ</button>
+<div id="hud"><div class="stats"><div class="panel"><img class="mi" src="assets/textures/coin_gold.svg"> <span id="coins">0</span></div><div class="panel">🏁 <span id="dist">0</span> м</div><div class="panel">⭐ Рекорд: <span id="best">0</span></div><div class="panel">🏆 <span id="position">1/4</span></div><div class="panel boostPanel"><span id="modeLabel">ЗАЕЗД</span><div class="boostTrack"><i id="boostFill"></i></div></div></div><button id="pause" class="secondary" style="pointer-events:auto"><img class="mi" src="assets/icons/pause.svg">Пауза</button></div>
+<div id="help" class="hidden">WASD — плавное управление · ПРОБЕЛ — прыжок · Esc — пауза</div>
+<div id="layer"><div class="card" id="main">
+<h1>JET RUSH</h1><div class="small">ENDLESS WATER RIDER</div>
+<p>Бесконечный водный канал, монеты, препятствия и мощные гидроскутеры. Собирай монеты, открывай новые модели и улучшай двигатель!</p>
+<div class="menuGrid"><button id="play"><img class="mi" src="assets/icons/play.svg">ИГРАТЬ</button><button id="garage" class="secondary"><img class="mi" src="assets/icons/garage.svg">ГАРАЖ</button><button id="settings" class="secondary"><img class="mi" src="assets/icons/settings.svg">НАСТРОЙКИ</button><button id="records" class="secondary"><img class="mi" src="assets/icons/trophy.svg">РЕКОРДЫ</button><button id="how" class="secondary"><img class="mi" src="assets/icons/steering.svg">УПРАВЛЕНИЕ</button><button id="quit" class="secondary">↩ ВЫХОД В ЛОББИ</button></div>
+<p class="small">В лобби гонщик сидит на гидроскутере у воды. Здесь можно выбрать технику, улучшить двигатель и начать заезд.</p>
+</div></div>
+<script type="module" src="./game.js"></script></body></html>
