@@ -1,0 +1,10 @@
+{
+  "appId": "com.jetrush.game",
+  "appName": "Jet Rush",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#071b2b",
+    "allowMixedContent": false
+  }
+}
